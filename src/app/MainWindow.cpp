@@ -128,6 +128,7 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         D2DInit();
         BuildChildren();
         RefreshProfileRows();
+        Layout();
         RefreshTargetList();
         SyncComboSelections();
         // Global hotkeys (work while any app has focus):
