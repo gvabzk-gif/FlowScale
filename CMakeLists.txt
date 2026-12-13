@@ -89,6 +89,9 @@ if (WIN32)
     endif()
 
     target_compile_options(FlowScale PRIVATE /permissive- /W4 /MP /O2 /Zi /EHsc)
+    if (MSVC)
+    target_link_options(FlowScale PRIVATE /MANIFEST:NO)
+endif()
     target_link_libraries(FlowScale PRIVATE
         d3d11 dxgi d3dcompiler d2d1 dwrite
         windowsapp runtimeobject
