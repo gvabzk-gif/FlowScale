@@ -148,6 +148,10 @@ inline HRESULT D2D1CreateFactory(D2D1_FACTORY_TYPE factoryType, Factory** factor
 // d2d1helper.h namespace
 namespace D2D1 {
 
+inline D2D1_SIZE_U SizeU(UINT width, UINT height) {
+    return D2D1_SIZE_U{ width, height };
+}
+
 struct ColorF {
     enum CommonColor : UINT32 {};
     ColorF(UINT32 rgb, FLOAT alpha = 1.0f)
