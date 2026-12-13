@@ -148,9 +148,8 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             const UINT height = HIWORD(lp);
 
             if (width > 0 && height > 0) {
-                HRESULT hr = rt_->Resize(
-                    D2D1::SizeU(width, height)
-                );
+                const D2D1_SIZE_U size = D2D1::SizeU(width, height);
+HRESULT hr = rt_->Resize(&size);
 
                 if (FAILED(hr)) {
                     rt_.Reset();
