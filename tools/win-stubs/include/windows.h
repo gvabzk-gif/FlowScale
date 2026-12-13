@@ -106,6 +106,14 @@ struct RECT { long left, top, right, bottom; };
 struct POINT { long x, y; };
 struct SIZE { long cx, cy; };
 
+struct MINMAXINFO {
+    POINT ptReserved;
+    POINT ptMaxSize;
+    POINT ptMaxPosition;
+    POINT ptMinTrackSize;
+    POINT ptMaxTrackSize;
+};
+
 #define FAILED(hr)       (((HRESULT)(hr)) < 0)
 #define SUCCEEDED(hr)    (((HRESULT)(hr)) >= 0)
 const HRESULT S_OK = 0x00000000u;
@@ -200,6 +208,7 @@ struct INITCOMMONCONTROLSEX { DWORD dwSize; DWORD dwICC; };
 // window messages / styles / constants (values irrelevant)
 enum : UINT {
     WM_NULL = 0, WM_CREATE = 1, WM_DESTROY = 2, WM_MOVE = 3, WM_SIZE = 5, WM_ACTIVATE = 6,
+    WM_GETMINMAXINFO = 0x0024,
     WM_PAINT = 0x000F, WM_CLOSE = 0x0010, WM_QUIT = 0x0012, WM_ERASEBKGND = 0x0014,
     WM_SHOWWINDOW = 0x0018, WM_NCCREATE = 0x0081, WM_NCDESTROY = 0x0082, WM_NCCALCSIZE = 0x0083,
     WM_NCHITTEST = 0x0084, WM_NCPAINT = 0x0085, WM_NCACTIVATE = 0x0086,
@@ -220,8 +229,7 @@ enum : long {
     WS_EX_TOPMOST = 0x00000008L, WS_EX_TOOLWINDOW = 0x00000080L, WS_EX_NOACTIVATE = (long)0x08000000L,
     WS_EX_APPWINDOW = 0x00040000L,
 };
-enum : int { SW_HIDE = 0, SW_SHOWNORMAL = 1, SW_SHOW = 5, SW_MINIMIZE = 6, SW_SHOWNOACTIVATE = 4 };
-enum : long { WS_VSCROLL = 0x00200000L, WS_BORDER = 0x00800000L, WS_TABSTOP = 0x00010000L };
+enum : int { SW_HIDE = 0, SW_SHOWNORMAL = 1, SW_SHOW = 5, SW_MINIMIZE = 6, SW_SHOWNOACTIVATE = 4, SIZE_MINIMIZED = 1 };enum : long { WS_VSCROLL = 0x00200000L, WS_BORDER = 0x00800000L, WS_TABSTOP = 0x00010000L };
 enum : UINT { CBS_SIMPLE = 0x1, CBS_DROPDOWN = 0x2, CBS_DROPDOWNLIST = 0x3,
               CBS_OWNERDRAWFIXED = 0x10, CBS_HASSTRINGS = 0x200 };
 enum : UINT { CB_GETLBTEXT = 0x0148, CB_GETLBTEXTLEN = 0x0149 };
