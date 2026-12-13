@@ -78,7 +78,7 @@ bool MainWindow::Create(HINSTANCE hInst) {
     profiles_.Load();
     ui_ = Settings{};
 
-    const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU |                     WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME;
     RECT r{ 0, 0, kClientW, kClientH };            // 96-dpi size; re-scaled on WM_CREATE
     AdjustWindowRectEx(&r, style, FALSE, WS_EX_APPWINDOW);
     hwnd_ = CreateWindowExW(WS_EX_APPWINDOW, kClass, L"FlowScale", style,
@@ -119,7 +119,8 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         // below need a valid parent), then re-scale the window to the real DPI.
         hwnd_ = h;
         dpi_ = GetDpiForWindow(h);
-        const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU |
+                    WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME;
         RECT r{ 0, 0, Dp(kClientW), Dp(kClientH) };
         AdjustWindowRectEx(&r, style, FALSE, WS_EX_APPWINDOW);
         SetWindowPos(h, nullptr, 0, 0, r.right - r.left, r.bottom - r.top,
@@ -137,6 +138,50 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         UpdateStatus();
         return 0;
     }
+
+    case WM_SIZE:
+    if (wp != SIZE_MINIMIZED) {
+        Layout();
+
+        if (rt_) {
+            const UINT width = LOWORD(lp);
+            const UINT height = HIWORD(lp);
+
+            if (width > 0 && height > 0) {
+                HRESULT hr = rt_->Resize(
+                    D2D1::SizeU(width, height)
+                );
+
+                if (FAILED(hr)) {
+                    rt_.Reset();
+                }
+            }
+        }
+
+        InvalidateRect(hwnd_, nullptr, FALSE);
+    }
+    return 0;
+
+    case WM_GETMINMAXINFO: {
+    auto* mmi = reinterpret_cast<MINMAXINFO*>(lp);
+
+    RECT r{ 0, 0, Dp(760), Dp(650) };
+
+    const DWORD style = static_cast<DWORD>(
+        GetWindowLongPtrW(h, GWL_STYLE)
+    );
+
+    const DWORD exStyle = static_cast<DWORD>(
+        GetWindowLongPtrW(h, GWL_EXSTYLE)
+    );
+
+    AdjustWindowRectEx(&r, style, FALSE, exStyle);
+
+    mmi->ptMinTrackSize.x = r.right - r.left;
+    mmi->ptMinTrackSize.y = r.bottom - r.top;
+
+    return 0;
+}
 
     case WM_PAINT:
         RTEnsure();
